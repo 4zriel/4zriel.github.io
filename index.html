@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rafał Kłosek — CV</title>
+<style>
+  /* ---------- Reset & tokens ---------- */
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --panel-alt: #0d1117;
+    --border: #30363d;
+    --text: #c9d1d9;
+    --muted: #8b949e;
+    --accent-green: #39d353;
+    --accent-cyan: #39c5cf;
+    --accent-red: #f85149;
+    --accent-yellow: #d29922;
+    --focus-ring: #39c5cf;
+    --shadow: rgba(1, 4, 9, 0.55);
+    --chip-bg: #0d1117;
+    --scanline-opacity: 0.035;
+  }
+
+  :root[data-theme="light"] {
+    --bg: #ffffff;
+    --panel: #f6f8fa;
+    --panel-alt: #eaeef2;
+    --border: #d0d7de;
+    --text: #24292f;
+    --muted: #57606a;
+    --accent-green: #1a7f37;
+    --accent-cyan: #0969da;
+    --accent-red: #cf222e;
+    --accent-yellow: #9a6700;
+    --focus-ring: #0969da;
+    --shadow: rgba(140, 149, 159, 0.25);
+    --chip-bg: #ffffff;
+    --scanline-opacity: 0.02;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: ui-monospace, "SF Mono", "JetBrains Mono", "Fira Code", Menlo, Consolas, "Liberation Mono", monospace;
+    font-size: 16px;
+    line-height: 1.5;
+    min-height: 100vh;
+    overflow-x: hidden;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  /* subtle static scanline texture — decorative, non-animated */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background-image: repeating-linear-gradient(
+      to bottom,
+      rgba(127, 127, 127, var(--scanline-opacity)) 0px,
+      transparent 1px,
+      transparent 3px
+    );
+  }
+
+  a {
+    color: var(--accent-cyan);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+  }
+  a:hover, a:focus-visible {
+    border-bottom-color: currentColor;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+    border-radius: 3px;
+  }
+
+  ::selection {
+    background: var(--accent-cyan);
+    color: #0d1117;
+  }
+
+  /* ---------- Skip link ---------- */
+  .skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    background: var(--panel);
+    color: var(--text);
+    padding: 0.6rem 1rem;
+    z-index: 300;
+    border: 1px solid var(--border);
+    border-radius: 0 0 6px 0;
+  }
+  .skip-link:focus {
+    left: 0;
+    top: 0;
+  }
+
+  /* ---------- Toolbar ---------- */
+  .toolbar {
+    position: fixed;
+    top: 0.85rem;
+    right: 0.85rem;
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    max-width: calc(100vw - 1.7rem);
+  }
+
+  .toolbar-group {
+    display: inline-flex;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--panel);
+  }
+
+  .toggle-btn {
+    font-family: inherit;
+    font-size: 0.8rem;
+    background: transparent;
+    color: var(--muted);
+    border: none;
+    padding: 0.4rem 0.65rem;
+    cursor: pointer;
+    line-height: 1;
+  }
+  .toolbar-group .toggle-btn + .toggle-btn {
+    border-left: 1px solid var(--border);
+  }
+  .toggle-btn[aria-pressed="true"] {
+    color: var(--bg);
+    background: var(--accent-green);
+    font-weight: 700;
+  }
+  .toggle-btn:hover {
+    color: var(--text);
+  }
+  .toggle-btn[aria-pressed="true"]:hover {
+    color: var(--bg);
+  }
+
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.1rem;
+    height: 2.1rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--panel);
+    color: var(--accent-yellow);
+    padding: 0;
+  }
+  .icon-btn:hover {
+    color: var(--accent-cyan);
+  }
+  .icon-btn svg {
+    width: 1.05rem;
+    height: 1.05rem;
+    fill: currentColor;
+  }
+
+  /* ---------- Terminal window ---------- */
+  .terminal-window {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    margin: 4.75rem auto 2rem;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: 0 12px 32px var(--shadow), 0 0 60px -32px var(--accent-green);
+    overflow: hidden;
+  }
+
+  .terminal-titlebar {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.65rem 1rem;
+    background: var(--panel-alt);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .dots {
+    display: inline-flex;
+    gap: 0.4rem;
+    flex: 0 0 auto;
+    width: 60px;
+  }
+  .dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .dot.red { background: #ff5f56; }
+  .dot.yellow { background: #ffbd2e; }
+  .dot.green { background: #27c93f; }
+
+  .titlebar-text {
+    flex: 1;
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .titlebar-spacer {
+    width: 60px;
+    flex: 0 0 auto;
+  }
+
+  .terminal-body {
+    padding: 1.75rem 1.75rem 1rem;
+  }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    padding-bottom: 1.75rem;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px dashed var(--border);
+  }
+
+  .hero-prompt {
+    font-size: 1.05rem;
+    color: var(--accent-green);
+    min-height: 1.5em;
+  }
+
+  .cursor {
+    display: inline-block;
+    width: 0.55ch;
+    height: 1.05em;
+    background: var(--accent-green);
+    vertical-align: -0.18em;
+    margin-left: 1px;
+    animation: blink 1s steps(1) infinite;
+  }
+
+  @keyframes blink {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0; }
+  }
+
+  .hero-reveal {
+    margin-top: 1rem;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.4s ease, transform 0.4s ease;
+  }
+  .hero-reveal[hidden] { display: none; }
+  .hero-reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .hero-reveal h1 {
+    font-size: clamp(1.4rem, 4vw, 1.9rem);
+    margin: 0 0 0.3rem;
+    color: var(--text);
+    letter-spacing: -0.01em;
+  }
+  .hero-title {
+    margin: 0 0 0.6rem;
+    color: var(--accent-cyan);
+    font-weight: 700;
+    font-size: 1rem;
+  }
+  .hero-tagline {
+    margin: 0 0 0.75rem;
+    color: var(--muted);
+    max-width: 62ch;
+    line-height: 1.6;
+  }
+  .hero-meta {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+
+  /* ---------- Tabs ---------- */
+  .tabs {
+    display: flex;
+    gap: 0.35rem;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0;
+    margin-bottom: 1.4rem;
+  }
+
+  .tab {
+    font-family: inherit;
+    font-size: 0.9rem;
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--muted);
+    padding: 0.5rem 0.85rem;
+    border-radius: 6px 6px 0 0;
+    cursor: pointer;
+    position: relative;
+    top: 1px;
+  }
+  .tab::before {
+    content: "$ ";
+    color: var(--muted);
+  }
+  .tab:hover {
+    color: var(--text);
+  }
+  .tab[aria-selected="true"] {
+    color: var(--text);
+    font-weight: 700;
+    background: var(--bg);
+    border-color: var(--border);
+    border-bottom-color: var(--bg);
+  }
+  .tab[aria-selected="true"]::before {
+    color: var(--accent-green);
+  }
+
+  .panels {
+    padding-top: 0.25rem;
+  }
+
+  section[role="tabpanel"][hidden] { display: none; }
+
+  .panel-heading {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin: 0 0 1rem;
+    letter-spacing: 0.01em;
+  }
+
+  .sub-heading {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin: 1.75rem 0 1rem;
+    padding-top: 1.25rem;
+    border-top: 1px dashed var(--border);
+  }
+
+  /* ---------- About ---------- */
+  .about-body {
+    max-width: 72ch;
+    line-height: 1.7;
+    margin: 0 0 1.25rem;
+  }
+  .interests {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .interests-label {
+    color: var(--accent-cyan);
+    font-weight: 700;
+  }
+
+  /* ---------- Experience / git log ---------- */
+  .commit {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    margin-bottom: 0.6rem;
+    background: var(--bg);
+  }
+  .commit-summary {
+    display: flex;
+    align-items: baseline;
+    gap: 0.7rem;
+    flex-wrap: wrap;
+    padding: 0.65rem 0.85rem;
+    cursor: pointer;
+    list-style: none;
+  }
+  .commit-summary::-webkit-details-marker { display: none; }
+  .commit-summary::marker { content: ""; }
+  .commit-summary::before {
+    content: "▸";
+    color: var(--accent-green);
+    flex: 0 0 auto;
+  }
+  .commit[open] .commit-summary::before {
+    content: "▾";
+  }
+  .commit-summary:hover,
+  .commit-summary:focus-visible {
+    background: var(--panel-alt);
+  }
+  .commit-hash {
+    color: var(--accent-cyan);
+    font-weight: 700;
+    flex: 0 0 auto;
+  }
+  .commit-title {
+    color: var(--text);
+    flex: 1 1 220px;
+  }
+  .commit-dates {
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin-left: auto;
+    flex: 0 0 auto;
+  }
+  .commit-body {
+    padding: 0 1rem 1rem 2.1rem;
+    border-top: 1px dashed var(--border);
+    margin-top: -1px;
+  }
+  .commit-author {
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin: 0.75rem 0 0.5rem;
+  }
+  .commit-bullets {
+    margin: 0;
+    padding-left: 1.15rem;
+    line-height: 1.65;
+  }
+  .commit-bullets li::marker {
+    color: var(--accent-green);
+  }
+
+  /* ---------- Projects ---------- */
+  .project-card {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem 1.1rem;
+    background: var(--bg);
+    margin-bottom: 0.75rem;
+  }
+  .project-card h3 {
+    margin: 0 0 0.5rem;
+    font-size: 1rem;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .project-card p {
+    margin: 0 0 0.65rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .muted-note {
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-style: italic;
+  }
+
+  /* ---------- Skills ---------- */
+  .skill-group {
+    margin-bottom: 1.25rem;
+  }
+  .skill-group h3 {
+    font-size: 0.9rem;
+    color: var(--accent-cyan);
+    margin: 0 0 0.6rem;
+    font-weight: 700;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+  .chip {
+    display: inline-block;
+    padding: 0.3rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--chip-bg);
+    color: var(--text);
+    font-size: 0.85rem;
+  }
+
+  /* ---------- Language meters ---------- */
+  .lang-meter {
+    margin-bottom: 1rem;
+    max-width: 420px;
+  }
+  .lang-meter-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.9rem;
+    margin-bottom: 0.35rem;
+  }
+  .lang-meter-level {
+    color: var(--accent-green);
+    font-weight: 700;
+  }
+  .lang-meter-track {
+    height: 8px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .lang-meter-fill {
+    height: 100%;
+    border-radius: 4px;
+    background: linear-gradient(90deg, var(--accent-green), var(--accent-cyan));
+    transition: width 0.6s ease;
+  }
+
+  /* ---------- Education ---------- */
+  .edu-entry {
+    border-left: 2px solid var(--border);
+    padding-left: 1rem;
+    margin-bottom: 1.25rem;
+  }
+  .edu-entry h3 {
+    margin: 0 0 0.25rem;
+    font-size: 1rem;
+    color: var(--text);
+  }
+  .edu-school {
+    margin: 0 0 0.2rem;
+    color: var(--muted);
+  }
+  .edu-dates {
+    margin: 0;
+    color: var(--accent-cyan);
+    font-size: 0.85rem;
+  }
+  .publication-note {
+    color: var(--muted);
+    font-style: italic;
+    font-size: 0.9rem;
+    margin-top: 1rem;
+  }
+
+  /* ---------- Contact ---------- */
+  .contact-list {
+    margin: 0;
+  }
+  .contact-row {
+    display: flex;
+    gap: 0.75rem;
+    padding: 0.6rem 0;
+    border-bottom: 1px dashed var(--border);
+  }
+  .contact-row:last-child {
+    border-bottom: none;
+  }
+  .contact-row dt {
+    color: var(--accent-green);
+    font-weight: 700;
+    min-width: 110px;
+    flex: 0 0 auto;
+  }
+  .contact-row dd {
+    margin: 0;
+    color: var(--text);
+    word-break: break-word;
+  }
+
+  /* ---------- Footer ---------- */
+  footer {
+    text-align: center;
+    padding: 1.5rem 1rem 2.5rem;
+    color: var(--muted);
+    font-size: 0.8rem;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  footer p {
+    margin: 0.25rem 0;
+  }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 640px) {
+    .terminal-window {
+      margin: 6.5rem 0.6rem 1.5rem;
+      border-radius: 8px;
+    }
+    .terminal-body {
+      padding: 1.25rem 1.1rem 0.75rem;
+    }
+    .tab {
+      font-size: 0.82rem;
+      padding: 0.45rem 0.6rem;
+    }
+    .commit-dates {
+      margin-left: 0;
+      flex-basis: 100%;
+    }
+    .contact-row {
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+    .contact-row dt {
+      min-width: 0;
+    }
+  }
+
+  /* ---------- Reduced motion ---------- */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+    body::before {
+      display: none;
+    }
+  }
+</style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link" data-i18n="skip_link">Skip to content</a>
+
+  <div class="toolbar" role="toolbar" aria-label="Preferences">
+    <div class="toolbar-group" role="group" aria-label="Language">
+      <button type="button" id="lang-en" class="toggle-btn" aria-pressed="true">EN</button>
+      <button type="button" id="lang-pl" class="toggle-btn" aria-pressed="false">PL</button>
+    </div>
+    <button type="button" id="theme-toggle" class="toggle-btn icon-btn" data-i18n-aria="theme_toggle_label" aria-label="Toggle theme">
+      <svg id="icon-sun" viewBox="0 0 24 24" aria-hidden="true" hidden>
+        <path d="M12 4a1 1 0 0 1-1-1V1a1 1 0 1 1 2 0v2a1 1 0 0 1-1 1zm0 18a1 1 0 0 1-1-1v-2a1 1 0 1 1 2 0v2a1 1 0 0 1-1 1zM4.22 5.64a1 1 0 0 1-1.42 0L1.4 4.22a1 1 0 1 1 1.42-1.42l1.4 1.42a1 1 0 0 1 0 1.42zm16.97 16.97a1 1 0 0 1-1.42 0l-1.4-1.42a1 1 0 1 1 1.42-1.42l1.4 1.42a1 1 0 0 1 0 1.42zM3 13H1a1 1 0 1 1 0-2h2a1 1 0 1 1 0 2zm20 0h-2a1 1 0 1 1 0-2h2a1 1 0 1 1 0 2zM4.22 20.36a1 1 0 0 1 0-1.42l1.4-1.4a1 1 0 1 1 1.42 1.4l-1.4 1.42a1 1 0 0 1-1.42 0zM17.36 4.22a1 1 0 0 1 0-1.42l1.4-1.4a1 1 0 1 1 1.43 1.4l-1.4 1.42a1 1 0 0 1-1.43 0zM12 6a6 6 0 1 1 0 12 6 6 0 0 1 0-12z"/>
+      </svg>
+      <svg id="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M20.742 13.045a8.088 8.088 0 0 1-2.077.273c-4.508 0-8.164-3.656-8.164-8.164 0-1.166.244-2.277.681-3.284a.5.5 0 0 0-.622-.665A10.19 10.19 0 0 0 3.5 11.28C3.5 16.87 8.07 21.44 13.66 21.44a10.19 10.19 0 0 0 9.61-6.81.5.5 0 0 0-.665-.622c-.6.24-1.243.393-1.863.037z"/>
+      </svg>
+    </button>
+  </div>
+
+  <main class="terminal-window" id="main-content">
+    <div class="terminal-titlebar">
+      <span class="dots" aria-hidden="true">
+        <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+      </span>
+      <span class="titlebar-text">rafal@github: ~/cv</span>
+      <span class="titlebar-spacer" aria-hidden="true"></span>
+    </div>
+
+    <div class="terminal-body">
+      <section class="hero" aria-label="Introduction">
+        <p class="hero-prompt">
+          <span id="typed-cmd"></span><span class="cursor" id="hero-cursor" aria-hidden="true"></span>
+        </p>
+        <div class="hero-reveal" id="hero-reveal" hidden>
+          <h1 data-i18n="name">Rafał Kłosek</h1>
+          <p class="hero-title" data-i18n="title"></p>
+          <p class="hero-tagline" data-i18n="tagline"></p>
+          <p class="hero-meta">📍 <span data-i18n="location">Katowice, Poland</span></p>
+        </div>
+      </section>
+
+      <nav class="tabs" role="tablist" aria-label="CV sections">
+        <button type="button" class="tab" role="tab" id="tab-about" aria-controls="panel-about" aria-selected="true" tabindex="0" data-i18n="tab_about">about</button>
+        <button type="button" class="tab" role="tab" id="tab-experience" aria-controls="panel-experience" aria-selected="false" tabindex="-1" data-i18n="tab_experience">experience</button>
+        <button type="button" class="tab" role="tab" id="tab-skills" aria-controls="panel-skills" aria-selected="false" tabindex="-1" data-i18n="tab_skills">skills</button>
+        <button type="button" class="tab" role="tab" id="tab-education" aria-controls="panel-education" aria-selected="false" tabindex="-1" data-i18n="tab_education">education</button>
+        <button type="button" class="tab" role="tab" id="tab-contact" aria-controls="panel-contact" aria-selected="false" tabindex="-1" data-i18n="tab_contact">contact</button>
+      </nav>
+
+      <div class="panels">
+        <section role="tabpanel" id="panel-about" aria-labelledby="tab-about" tabindex="0">
+          <p class="panel-heading" data-i18n="about_heading">$ cat about.md</p>
+          <p class="about-body" data-i18n="about_body"></p>
+          <p class="interests"><span class="interests-label" data-i18n="interests_label">Interests:</span> <span data-i18n="interests_value"></span></p>
+        </section>
+
+        <section role="tabpanel" id="panel-experience" aria-labelledby="tab-experience" tabindex="0" hidden>
+          <p class="panel-heading" data-i18n="experience_heading">$ git log --oneline</p>
+          <div id="experience-list"></div>
+
+          <p class="sub-heading" data-i18n="projects_heading">$ ls projects/</p>
+          <div id="projects-list"></div>
+          <p class="muted-note" data-i18n="project_note"></p>
+        </section>
+
+        <section role="tabpanel" id="panel-skills" aria-labelledby="tab-skills" tabindex="0" hidden>
+          <p class="panel-heading" data-i18n="skills_heading">$ cat skills.json</p>
+          <div id="skills-list"></div>
+
+          <p class="sub-heading" data-i18n="languages_heading">$ locale -a</p>
+          <div id="languages-list"></div>
+        </section>
+
+        <section role="tabpanel" id="panel-education" aria-labelledby="tab-education" tabindex="0" hidden>
+          <p class="panel-heading" data-i18n="education_heading">$ cat education.log</p>
+          <div id="education-list"></div>
+          <p class="publication-note" data-i18n="publication_note"></p>
+        </section>
+
+        <section role="tabpanel" id="panel-contact" aria-labelledby="tab-contact" tabindex="0" hidden>
+          <p class="panel-heading" data-i18n="contact_heading">$ contact --help</p>
+          <dl class="contact-list">
+            <div class="contact-row">
+              <dt>--email</dt>
+              <dd><a id="email-link" href="#">rafalklosek@gmail.com</a></dd>
+            </div>
+            <div class="contact-row">
+              <dt>--linkedin</dt>
+              <dd><a href="https://www.linkedin.com/in/rafał-kłosek" target="_blank" rel="noopener noreferrer">linkedin.com/in/rafał-kłosek</a></dd>
+            </div>
+            <div class="contact-row">
+              <dt>--github</dt>
+              <dd><a href="https://github.com/4zriel" target="_blank" rel="noopener noreferrer">github.com/4zriel</a></dd>
+            </div>
+          </dl>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <p data-i18n="footer_text">Built as a single self-contained HTML file · no trackers · no external requests</p>
+    <p>© 2026 Rafał Kłosek</p>
+  </footer>
+
+  <script>
+  (function () {
+    "use strict";
+
+    /* ================= i18n dictionary ================= */
+    var I18N = {
+      en: {
+        meta_title: "Rafał Kłosek — CV | Senior Angular Developer",
+        theme_toggle_label: "Toggle theme",
+        skip_link: "Skip to content",
+        hero_cmd: "> whoami",
+        name: "Rafał Kłosek",
+        title: "Senior Angular Developer / Frontend Tech Lead",
+        tagline: "10+ years building scalable web apps. From AngularJS & .NET to modern Angular, Nx & NgRx. Team & Tech Lead.",
+        location: "Katowice, Poland",
+        tab_about: "about",
+        tab_experience: "experience",
+        tab_skills: "skills",
+        tab_education: "education",
+        tab_contact: "contact",
+        about_heading: "$ cat about.md",
+        about_body: "I've been building software for over 10 years, currently as Team / Tech Lead of a 6-person frontend team at media-press.tv. My path runs from software testing through .NET fullstack to modern Angular architecture — Nx monorepos, NgRx, and leading migrations of legacy AngularJS & Silverlight systems. I care about clean architecture, code quality, and growing the people around me. Off the clock I tinker with Rust (see RustyPace) and Flutter. Fun fact: before software I earned a Master's in Biotechnology and co-authored a scientific paper on biodegradable shape-memory polymers.",
+        interests_label: "Interests:",
+        interests_value: "Metal music · Climbing · Sci-fi & fantasy · Hard sciences",
+        experience_heading: "$ git log --oneline",
+        projects_heading: "$ ls projects/",
+        project_note: "Most of my GitHub is private tinkering — the real story is in the experience above.",
+        project_link_label: "View on GitHub",
+        skills_heading: "$ cat skills.json",
+        skills_frontend: "Frontend",
+        skills_backend: "Backend",
+        skills_architecture: "Architecture",
+        skills_tools: "Tools",
+        skills_hobby: "Hobby / playground",
+        languages_heading: "$ locale -a",
+        education_heading: "$ cat education.log",
+        publication_note: "Publication: 'Biodegradable shape-memory polymers — in vitro studies on human chondrocytes'.",
+        contact_heading: "$ contact --help",
+        footer_text: "Built as a single self-contained HTML file · no trackers · no external requests"
+      },
+      pl: {
+        meta_title: "Rafał Kłosek — CV | Senior Angular Developer",
+        theme_toggle_label: "Zmień motyw",
+        skip_link: "Przejdź do treści",
+        hero_cmd: "> whoami",
+        name: "Rafał Kłosek",
+        title: "Senior Angular Developer / Team Lead frontendu",
+        tagline: "10+ lat budowania skalowalnych aplikacji webowych. Od AngularJS i .NET do nowoczesnego Angulara, Nx i NgRx. Team & Tech Lead.",
+        location: "Katowice, Polska",
+        tab_about: "o-mnie",
+        tab_experience: "doswiadczenie",
+        tab_skills: "umiejetnosci",
+        tab_education: "edukacja",
+        tab_contact: "kontakt",
+        about_heading: "$ cat about.md",
+        about_body: "Tworzę oprogramowanie od ponad 10 lat, obecnie jako Team / Tech Lead 6-osobowego zespołu frontendowego w media-press.tv. Moja ścieżka wiedzie od testowania, przez fullstack w .NET, do nowoczesnej architektury Angulara — monorepo Nx, NgRx i prowadzenia migracji legacy (AngularJS, Silverlight). Zależy mi na czystej architekturze, jakości kodu i rozwoju zespołu. Po godzinach dłubię w Ruście (zobacz RustyPace) i Flutterze. Ciekawostka: zanim trafiłem do IT, zrobiłem magistra biotechnologii i współtworzyłem publikację naukową o biodegradowalnych polimerach z pamięcią kształtu.",
+        interests_label: "Zainteresowania:",
+        interests_value: "Muzyka metalowa · Wspinaczka · Fantastyka i sci-fi · Nauki ścisłe",
+        experience_heading: "$ git log --oneline",
+        projects_heading: "$ ls projects/",
+        project_note: "Większość mojego GitHuba to prywatne eksperymenty — właściwa historia jest w doświadczeniu powyżej.",
+        project_link_label: "Zobacz na GitHub",
+        skills_heading: "$ cat skills.json",
+        skills_frontend: "Frontend",
+        skills_backend: "Backend",
+        skills_architecture: "Architektura",
+        skills_tools: "Narzędzia",
+        skills_hobby: "Hobby",
+        languages_heading: "$ locale -a",
+        education_heading: "$ cat education.log",
+        publication_note: "Publikacja: „Biodegradowalne polimery z pamięcią kształtu — badania na ludzkich chondrocytach in vitro”.",
+        contact_heading: "$ contact --help",
+        footer_text: "Zbudowane jako jeden samodzielny plik HTML · bez trackerów · bez zewnętrznych żądań"
+      }
+    };
+
+    /* ================= structured content ================= */
+    var EXPERIENCE = [
+      {
+        hash: "a1b9f3c",
+        company: "media-press.tv",
+        dates: { en: "07.2022 – present", pl: "07.2022 – obecnie" },
+        role: { en: "Team / Tech Lead — Senior Angular Developer", pl: "Team / Tech Lead — Senior Angular Developer" },
+        bullets: {
+          en: [
+            "Lead a 6-person frontend team",
+            "Architecture: Angular 21+, Nx monorepo, NgRx",
+            "Code standards: code review, linting, PR policy",
+            "Technical roadmap & API design with the .NET backend team",
+            "Led migration of legacy AngularJS & Silverlight to modern Angular"
+          ],
+          pl: [
+            "Prowadzę 6-osobowy zespół frontendowy",
+            "Architektura: Angular 21+, Nx monorepo, NgRx",
+            "Standardy kodu: code review, linting, PR policy",
+            "Roadmapa techniczna i projektowanie API z zespołem backendu (.NET)",
+            "Migracja legacy (AngularJS, Silverlight) do nowoczesnego Angulara"
+          ]
+        }
+      },
+      {
+        hash: "7e4c210",
+        company: "media-press.tv",
+        dates: { en: "01.2021 – 07.2022", pl: "01.2021 – 07.2022" },
+        role: { en: "Senior Angular Developer", pl: "Senior Angular Developer" },
+        bullets: {
+          en: [
+            "Designed & built scalable Angular 13+ apps",
+            "NgRx (effects, entity, router-store), refactoring, Nx monorepo"
+          ],
+          pl: [
+            "Projektowanie i rozwój skalowalnych aplikacji Angular 13+",
+            "NgRx (effects, entity, router-store), refaktoryzacja, Nx monorepo"
+          ]
+        }
+      },
+      {
+        hash: "3f8d5a1",
+        company: "media-press.tv",
+        dates: { en: "01.2016 – 01.2021", pl: "01.2016 – 01.2021" },
+        role: { en: "Fullstack Developer (.NET / Angular)", pl: "Fullstack Developer (.NET / Angular)" },
+        bullets: {
+          en: [
+            "Web apps AngularJS → Angular; .NET / WCF backend; REST API integration",
+            "Migrated Silverlight systems to Angular"
+          ],
+          pl: [
+            "Aplikacje webowe AngularJS → Angular; backend .NET / WCF; integracja REST API",
+            "Migracja systemów Silverlight do Angulara"
+          ]
+        }
+      },
+      {
+        hash: "9b2e647",
+        company: "media-press.tv",
+        dates: { en: "12.2013 – 12.2015", pl: "12.2013 – 12.2015" },
+        role: { en: "Software Tester", pl: "Tester oprogramowania" },
+        bullets: {
+          en: ["Manual & automated testing; automation scripts in Python & PowerShell"],
+          pl: ["Testy manualne i automatyczne; skrypty automatyzujące w Pythonie i PowerShell"]
+        }
+      },
+      {
+        hash: "6d1a8c5",
+        company: "Cyclad",
+        dates: { en: "08.2011 – 11.2013", pl: "08.2011 – 11.2013" },
+        role: { en: "IT Consultant", pl: "Konsultant IT" },
+        bullets: {
+          en: ["Admin of Windows/Linux/Unix/AS400 servers; LAN/WAN monitoring; FR/EN client support"],
+          pl: ["Administracja serwerami Windows/Linux/Unix/AS400; nadzór LAN/WAN; obsługa klientów FR/EN"]
+        }
+      }
+    ];
+
+    var PROJECTS = [
+      {
+        name: "RustyPace",
+        url: "https://github.com/4zriel/RustyPace",
+        desc: {
+          en: "A Rust hobby project & playground — where I experiment with the language off the clock.",
+          pl: "Hobbystyczny projekt i playground w Ruście — tu eksperymentuję z językiem po godzinach."
+        }
+      }
+    ];
+
+    var SKILLS = {
+      frontend: ["Angular", "AngularJS", "TypeScript", "RxJS", "NgRx", "Nx", "HTML/CSS", "JavaScript"],
+      backend: [".NET Framework", "WCF", "REST API"],
+      architecture: {
+        en: ["Nx Monorepo", "Code Review", "Refactoring", "CI/CD"],
+        pl: ["Nx Monorepo", "Code Review", "Refaktoryzacja", "CI/CD"]
+      },
+      tools: ["Git", "Azure DevOps"],
+      hobby: ["Rust", "Flutter"]
+    };
+
+    var LANGUAGES = [
+      { name: { en: "Polish", pl: "Polski" }, level: { en: "Native", pl: "Ojczysty" }, fill: 100 },
+      { name: { en: "English", pl: "Angielski" }, level: { en: "C1", pl: "C1" }, fill: 85 },
+      { name: { en: "French", pl: "Francuski" }, level: { en: "B2", pl: "B2" }, fill: 65 },
+      { name: { en: "Spanish", pl: "Hiszpański" }, level: { en: "B1", pl: "B1" }, fill: 50 }
+    ];
+
+    var EDUCATION = [
+      {
+        degree: { en: "B.Eng. in Computer Science", pl: "Inżynier informatyki" },
+        school: "WSTI Katowice (Wyższa Szkoła Technologii Informatycznych)",
+        dates: "2013–2017"
+      },
+      {
+        degree: { en: "M.Sc. in Biotechnology", pl: "Magister biotechnologii" },
+        school: "Medical University of Silesia, Katowice (Śląski Uniwersytet Medyczny)",
+        dates: "2005–2010"
+      }
+    ];
+
+    /* ================= storage helpers ================= */
+    function getStored(key, fallback) {
+      try {
+        var v = localStorage.getItem(key);
+        return v === null ? fallback : v;
+      } catch (e) {
+        return fallback;
+      }
+    }
+    function setStored(key, value) {
+      try { localStorage.setItem(key, value); } catch (e) { /* ignore */ }
+    }
+
+    var currentLang = getStored("cv-lang", "en") === "pl" ? "pl" : "en";
+    var currentTheme = getStored("cv-theme", "dark") === "light" ? "light" : "dark";
+
+    /* ================= theme ================= */
+    function applyTheme(theme) {
+      currentTheme = theme;
+      document.documentElement.setAttribute("data-theme", theme);
+      var sun = document.getElementById("icon-sun");
+      var moon = document.getElementById("icon-moon");
+      if (theme === "light") {
+        sun.hidden = false;
+        moon.hidden = true;
+      } else {
+        sun.hidden = true;
+        moon.hidden = false;
+      }
+      setStored("cv-theme", theme);
+    }
+
+    document.getElementById("theme-toggle").addEventListener("click", function () {
+      applyTheme(currentTheme === "dark" ? "light" : "dark");
+    });
+
+    /* ================= language toggle buttons ================= */
+    var langEnBtn = document.getElementById("lang-en");
+    var langPlBtn = document.getElementById("lang-pl");
+
+    function setLangButtons(lang) {
+      langEnBtn.setAttribute("aria-pressed", String(lang === "en"));
+      langPlBtn.setAttribute("aria-pressed", String(lang === "pl"));
+    }
+    langEnBtn.addEventListener("click", function () { switchLanguage("en"); });
+    langPlBtn.addEventListener("click", function () { switchLanguage("pl"); });
+
+    function switchLanguage(lang) {
+      if (lang !== "en" && lang !== "pl") lang = "en";
+      currentLang = lang;
+      setStored("cv-lang", lang);
+      setLangButtons(lang);
+      applyI18n(lang);
+      setHeroInstant(lang);
+    }
+
+    /* ================= generic i18n application ================= */
+    function applyI18n(lang) {
+      var dict = I18N[lang];
+      document.documentElement.lang = lang;
+      document.title = dict.meta_title;
+
+      var nodes = document.querySelectorAll("[data-i18n]");
+      for (var i = 0; i < nodes.length; i++) {
+        var key = nodes[i].getAttribute("data-i18n");
+        if (dict[key] !== undefined) nodes[i].textContent = dict[key];
+      }
+      var ariaNodes = document.querySelectorAll("[data-i18n-aria]");
+      for (var j = 0; j < ariaNodes.length; j++) {
+        var akey = ariaNodes[j].getAttribute("data-i18n-aria");
+        if (dict[akey] !== undefined) ariaNodes[j].setAttribute("aria-label", dict[akey]);
+      }
+
+      renderExperience(lang);
+      renderProjects(lang);
+      renderSkills(lang);
+      renderLanguages(lang);
+      renderEducation(lang);
+    }
+
+    /* ================= render: experience (git log) ================= */
+    function renderExperience(lang) {
+      var container = document.getElementById("experience-list");
+      var html = "";
+      for (var i = 0; i < EXPERIENCE.length; i++) {
+        var item = EXPERIENCE[i];
+        var bullets = item.bullets[lang].map(function (b) {
+          return "<li>" + b + "</li>";
+        }).join("");
+        html += "" +
+          "<details class=\"commit\">" +
+            "<summary class=\"commit-summary\">" +
+              "<span class=\"commit-hash\">" + item.hash + "</span>" +
+              "<span class=\"commit-title\">" + item.role[lang] + "</span>" +
+              "<span class=\"commit-dates\">" + item.dates[lang] + "</span>" +
+            "</summary>" +
+            "<div class=\"commit-body\">" +
+              "<p class=\"commit-author\">Author: Rafał Kłosek &lt;" + item.company + "&gt;</p>" +
+              "<ul class=\"commit-bullets\">" + bullets + "</ul>" +
+            "</div>" +
+          "</details>";
+      }
+      container.innerHTML = html;
+    }
+
+    /* ================= render: projects ================= */
+    function renderProjects(lang) {
+      var container = document.getElementById("projects-list");
+      var dict = I18N[lang];
+      var html = "";
+      for (var i = 0; i < PROJECTS.length; i++) {
+        var p = PROJECTS[i];
+        html += "" +
+          "<div class=\"project-card\">" +
+            "<h3>📦 " + p.name + "</h3>" +
+            "<p>" + p.desc[lang] + "</p>" +
+            "<a href=\"" + p.url + "\" target=\"_blank\" rel=\"noopener noreferrer\">" + dict.project_link_label + " →</a>" +
+          "</div>";
+      }
+      container.innerHTML = html;
+    }
+
+    /* ================= render: skills ================= */
+    function renderSkills(lang) {
+      var dict = I18N[lang];
+      var container = document.getElementById("skills-list");
+      var groups = [
+        { label: dict.skills_frontend, items: SKILLS.frontend },
+        { label: dict.skills_backend, items: SKILLS.backend },
+        { label: dict.skills_architecture, items: SKILLS.architecture[lang] },
+        { label: dict.skills_tools, items: SKILLS.tools },
+        { label: dict.skills_hobby, items: SKILLS.hobby }
+      ];
+      var html = "";
+      for (var i = 0; i < groups.length; i++) {
+        var g = groups[i];
+        var chips = g.items.map(function (item) {
+          return "<span class=\"chip\">" + item + "</span>";
+        }).join("");
+        html += "" +
+          "<div class=\"skill-group\">" +
+            "<h3>" + g.label + "</h3>" +
+            "<div class=\"chips\">" + chips + "</div>" +
+          "</div>";
+      }
+      container.innerHTML = html;
+    }
+
+    /* ================= render: languages (proficiency) ================= */
+    function renderLanguages(lang) {
+      var container = document.getElementById("languages-list");
+      var html = "";
+      for (var i = 0; i < LANGUAGES.length; i++) {
+        var l = LANGUAGES[i];
+        html += "" +
+          "<div class=\"lang-meter\">" +
+            "<div class=\"lang-meter-label\">" +
+              "<span>" + l.name[lang] + "</span>" +
+              "<span class=\"lang-meter-level\">" + l.level[lang] + "</span>" +
+            "</div>" +
+            "<div class=\"lang-meter-track\" role=\"img\" aria-label=\"" + l.name[lang] + ": " + l.level[lang] + "\">" +
+              "<div class=\"lang-meter-fill\" style=\"width:" + l.fill + "%\"></div>" +
+            "</div>" +
+          "</div>";
+      }
+      container.innerHTML = html;
+    }
+
+    /* ================= render: education ================= */
+    function renderEducation(lang) {
+      var container = document.getElementById("education-list");
+      var html = "";
+      for (var i = 0; i < EDUCATION.length; i++) {
+        var e = EDUCATION[i];
+        html += "" +
+          "<div class=\"edu-entry\">" +
+            "<h3>" + e.degree[lang] + "</h3>" +
+            "<p class=\"edu-school\">" + e.school + "</p>" +
+            "<p class=\"edu-dates\">" + e.dates + "</p>" +
+          "</div>";
+      }
+      container.innerHTML = html;
+    }
+
+    /* ================= hero typing animation ================= */
+    var typingTimer = null;
+
+    function reducedMotion() {
+      return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    }
+
+    function showReveal(revealEl, instant) {
+      revealEl.hidden = false;
+      if (instant) {
+        revealEl.classList.add("visible");
+      } else {
+        window.requestAnimationFrame(function () {
+          revealEl.classList.add("visible");
+        });
+      }
+    }
+
+    function runTypingAnimation(lang) {
+      var dict = I18N[lang];
+      var cmdEl = document.getElementById("typed-cmd");
+      var reveal = document.getElementById("hero-reveal");
+      cmdEl.textContent = "";
+      reveal.hidden = true;
+      reveal.classList.remove("visible");
+
+      if (reducedMotion()) {
+        cmdEl.textContent = dict.hero_cmd;
+        showReveal(reveal, true);
+        return;
+      }
+
+      var text = dict.hero_cmd;
+      var i = 0;
+      typingTimer = window.setInterval(function () {
+        i++;
+        cmdEl.textContent = text.slice(0, i);
+        if (i >= text.length) {
+          window.clearInterval(typingTimer);
+          typingTimer = null;
+          window.setTimeout(function () { showReveal(reveal, false); }, 300);
+        }
+      }, 70);
+    }
+
+    function setHeroInstant(lang) {
+      if (typingTimer) {
+        window.clearInterval(typingTimer);
+        typingTimer = null;
+      }
+      var dict = I18N[lang];
+      document.getElementById("typed-cmd").textContent = dict.hero_cmd;
+      var reveal = document.getElementById("hero-reveal");
+      reveal.hidden = false;
+      reveal.classList.add("visible");
+    }
+
+    /* ================= tabs (ARIA tabs pattern) ================= */
+    var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+
+    function activateTab(tab) {
+      for (var i = 0; i < tabs.length; i++) {
+        var t = tabs[i];
+        var selected = t === tab;
+        t.setAttribute("aria-selected", String(selected));
+        t.tabIndex = selected ? 0 : -1;
+        var panel = document.getElementById(t.getAttribute("aria-controls"));
+        if (panel) panel.hidden = !selected;
+      }
+      tab.focus();
+    }
+
+    tabs.forEach(function (tab, idx) {
+      tab.addEventListener("click", function () { activateTab(tab); });
+      tab.addEventListener("keydown", function (e) {
+        var newIdx = null;
+        if (e.key === "ArrowRight") newIdx = (idx + 1) % tabs.length;
+        else if (e.key === "ArrowLeft") newIdx = (idx - 1 + tabs.length) % tabs.length;
+        else if (e.key === "Home") newIdx = 0;
+        else if (e.key === "End") newIdx = tabs.length - 1;
+        if (newIdx !== null) {
+          e.preventDefault();
+          activateTab(tabs[newIdx]);
+        }
+      });
+    });
+
+    /* ================= contact email (built at runtime, not a plain string) ================= */
+    (function setupEmail() {
+      var user = ["r", "a", "f", "a", "l", "k", "l", "o", "s", "e", "k"].join("");
+      var domain = ["g", "m", "a", "i", "l"].join("") + "." + ["c", "o", "m"].join("");
+      var address = user + "@" + domain;
+      var link = document.getElementById("email-link");
+      if (link) {
+        link.href = "mailto:" + address;
+        link.textContent = address;
+      }
+    })();
+
+    /* ================= init ================= */
+    applyTheme(currentTheme);
+    setLangButtons(currentLang);
+    applyI18n(currentLang);
+    runTypingAnimation(currentLang);
+  })();
+  </script>
+</body>
+</html>
